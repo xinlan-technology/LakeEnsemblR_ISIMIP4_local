@@ -1,0 +1,25 @@
+lake_folder,model,parameter,value,time_step,setup,round,par_id
+Erken,FLake,wind_speed,1.1114,18,setup 1,1,p04
+Erken,FLake,swr,1.0389,18,setup 1,1,p04
+Erken,FLake,Kw,0.34171,18,setup 1,1,p04
+Erken,FLake,c_relax_C,0.0094274,18,setup 1,1,p04
+Erken,FLake,fetch_lk,832.65,18,setup 1,1,p04
+Erken,FLake,depth_bs_lk,4.9924,18,setup 1,1,p04
+Erken,GLM,wind_speed,1.1114,,setup 1,1,p04
+Erken,GLM,swr,1.0389,,setup 1,1,p04
+Erken,GLM,Kw,0.34171,,setup 1,1,p04
+Erken,GLM,mixing/coef_mix_hyp,1.8901,,setup 1,1,p04
+Erken,GLM,mixing/coef_mix_conv,0.12661,,setup 1,1,p04
+Erken,GLM,mixing/coef_mix_turb,0.49962,,setup 1,1,p04
+Erken,GOTM,wind_speed,1.1114,,setup 1; water albedo 0.07,1,p04
+Erken,GOTM,swr,1.0389,,setup 1; water albedo 0.07,1,p04
+Erken,GOTM,Kw,0.34171,,setup 1; water albedo 0.07,1,p04
+Erken,GOTM,turb_param/k_min,7.8121e-06,,setup 1; water albedo 0.07,1,p04
+Erken,GOTM,bottom/h0b,0.031653,,setup 1; water albedo 0.07,1,p04
+Erken,GOTM,turb_param/const_num,0.00049937,,setup 1; water albedo 0.07,1,p04
+Erken,Simstrat,wind_speed,1.1114,150,setup 1,1,p04
+Erken,Simstrat,swr,1.0389,150,setup 1,1,p04
+Erken,Simstrat,Kw,0.34171,150,setup 1,1,p04
+Erken,Simstrat,a_seiche,0.0028727,150,setup 1,1,p04
+Erken,Simstrat,hgeo,0.066529,150,setup 1,1,p04
+Erken,Simstrat,cd,0.0019968,150,setup 1,1,p04

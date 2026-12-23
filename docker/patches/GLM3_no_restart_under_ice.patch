@@ -1,0 +1,19 @@
+GLM 3.1.0 (AquaticEcoDynamics/GLM3, commit 78f8438c; GNU GPL v3)
+Apply after GLM3_single_layer.patch.
+
+When the blue ice has melted from below and white ice is left, GLM starts a new ice
+cover and loses the water of the white ice and snow. With the patch a new cover starts
+only where there is none.
+
+--- a/src/glm_surface.c
++++ b/src/glm_surface.c
+@@ -1235,7 +1235,8 @@
+                        + Lake[surfLayer].Temp * (noSecs/SecsPerDay)/dt_ice_avg ;
+ 
+     //# FrazilIce of min_ice_thickness or more also starts an ice cover; a new cover takes it up
+-    if ((AvgSurfTemp <= 0.0 || FrazilIce >= min_ice_thickness) && SurfData.delzBlueIce == 0.0 && Lake[surfLayer].Height>0.1) {
++    //# a new ice cover starts only where there is none
++    if (!ice && (AvgSurfTemp <= 0.0 || FrazilIce >= min_ice_thickness) && SurfData.delzBlueIce == 0.0 && Lake[surfLayer].Height>0.1) {
+         // Start a new blue ice layer
+         AED_REAL newIce = (AvgSurfTemp <= 0.0) ? min_ice_thickness + FrazilIce : FrazilIce;
+         ice                     = TRUE;

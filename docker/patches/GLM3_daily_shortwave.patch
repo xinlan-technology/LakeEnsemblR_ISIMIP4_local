@@ -1,0 +1,79 @@
+GLM 3.1.0 (AquaticEcoDynamics/GLM3, commit 78f8438c; GNU GPL v3)
+Port of a fix of GLM 4 by Daniel Mercado-Bettin (danielmerbet/GLM, commit 57338f94).
+
+Daily shortwave: the wrong sign of the solar declination swaps summer and winter day
+lengths, polar day gets no sunlight, the day is centred on midnight, and each day gets
+the mean of its own total and the day before's. The patch corrects the sign, keeps the
+day length between 1 and 24 h, centres the day on noon and gives each day its own total.
+
+--- a/src/glm_surface.c
++++ b/src/glm_surface.c
+@@ -1363,30 +1363,36 @@
+     else {
+         //# Determine the daylength (hours) from the latitude (entered as -ve
+         //  for and the number of days since the start of the year
+-        SOLAR0 = -23.45 * sin((284 + kDays) * 2.0 * Pi / 365.0);
+-        SOLAR1 = -23.45 * sin((284 + mDays) * 2.0 * Pi / 365.0);
++        //# solar declination (Cooper 1969)
++        SOLAR0 = 23.45 * sin((284 + kDays) * 2.0 * Pi / 365.0);
++        SOLAR1 = 23.45 * sin((284 + mDays) * 2.0 * Pi / 365.0);
+ 
+         //# Determine the angle of the sun's arc from sunrise to sunset after
+         //  converting to radians, first determine solar declination
+         SOLAR0 = SOLAR0 * Pi / 180;
+         SOLAR1 = SOLAR1 * Pi / 180;
+-        SOLARW = 2.0 * acos(-tan(Latitude) * tan(SOLAR0));
+-        SOLARY = 2.0 * acos(-tan(Latitude) * tan(SOLAR1));
++        //# day length: 24 h in polar day, 1 h in polar night
++        SOLARW = 2.0 * acos(MAX(-1.0, MIN(1.0, -tan(Latitude) * tan(SOLAR0))));
++        SOLARY = 2.0 * acos(MAX(-1.0, MIN(1.0, -tan(Latitude) * tan(SOLAR1))));
+ 
+         //# Calculate the daylength (Secs) using angular velocity 15 degrees/hr
+-        TD0 = 3600 * SOLARW / (15 * Pi/180);
+-        TD1 = 3600 * SOLARY / (15 * Pi/180);
++        TD0 = MAX(3600., 3600 * SOLARW / (15 * Pi/180));
++        TD1 = MAX(3600., 3600 * SOLARY / (15 * Pi/180));
++
++        //# clock that is 0 at solar noon (iclock: seconds since midnight)
++        int iclk = (iclock + iSecsPerDay/2) % iSecsPerDay;
++        TD0 = TD1;
+ 
+         //# Set the end of the GLM time step
+-        jClock = iclock + noSecs;
++        jClock = iclk + noSecs;
+ 
+         //# Convert the start and end of the day to radians
+-        if (iclock < 0.5*TD0)
+-            RADTIM0 = iclock*Pi/TD0+Pi/2;
+-        else if (iclock >= 0.5*TD0 && iclock <= SecsPerDay-0.5*TD0)
++        if (iclk < 0.5*TD0)
++            RADTIM0 = iclk*Pi/TD0+Pi/2;
++        else if (iclk >= 0.5*TD0 && iclk <= SecsPerDay-0.5*TD0)
+             RADTIM0 = Pi;
+-        else if (iclock > SecsPerDay-0.5*TD0)
+-            RADTIM0 = (0.5*TD0+iclock-SecsPerDay)*Pi/TD0;
++        else if (iclk > SecsPerDay-0.5*TD0)
++            RADTIM0 = (0.5*TD0+iclk-SecsPerDay)*Pi/TD0;
+ 
+         if (jClock < 0.5*TD1)
+             RADTIM1 = jClock*Pi/TD1+Pi/2;
+@@ -1395,15 +1401,15 @@
+         else if (jClock > SecsPerDay-0.5*TD1)
+             RADTIM1 = (0.5*TD1+jClock-SecsPerDay)*Pi/TD1;
+ 
+-        SW0 = SWOld*(1.0-Albedo0) * 86.4;
+         SW1 = ShortWave*(1.0-Albedo1) * 86.4;
++        SW0 = SW1;                                   // today's total all day
+ 
+         //# Determine the area under a sinusoidal curve and convert to a rate
+-        if (iclock <= (SecsPerDay - 0.5 * TD0) && jClock > (SecsPerDay - 0.5 * TD1) )
++        if (iclk <= (SecsPerDay - 0.5 * TD0) && jClock > (SecsPerDay - 0.5 * TD1) )
+             lQSW = (0.5*SW0*1000.0*(cos(-1.0*RADTIM0)+1.0) + 0.5*SW1*1000.0*(1.0-cos(-1.0*RADTIM1)))/noSecs;
+-        else if (iclock <= (SecsPerDay - 0.5 * TD0) && jClock <= (SecsPerDay - 0.5 * TD1))
++        else if (iclk <= (SecsPerDay - 0.5 * TD0) && jClock <= (SecsPerDay - 0.5 * TD1))
+             lQSW = (0.5*SW0*1000.0*(cos(-1.0*RADTIM0)-cos(-1.0*RADTIM1)))/noSecs;
+-        else if (iclock > (SecsPerDay - 0.5 * TD0) && jClock > (SecsPerDay - 0.5 * TD1))
++        else if (iclk > (SecsPerDay - 0.5 * TD0) && jClock > (SecsPerDay - 0.5 * TD1))
+             lQSW = (0.5*SW1*1000.0*(cos(-1.0*RADTIM0)-cos(-1.0*RADTIM1)))/noSecs;
+     }
+ 

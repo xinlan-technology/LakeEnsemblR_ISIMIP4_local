@@ -1,0 +1,9 @@
+GLEON/rLakeAnalyzer e74974f74082111065bd9cd759527f16608b3c82
+aemon-j/GLM3r cbbadcc09dab82920350307cf05e942cbdd11fa6
+USGS-R/glmtools 46fe74ea05eaaa11ff95326fdc6288dc95332cde
+aemon-j/FLakeR ce60a4134546ec9ce5b5acac41a19fd7538c7b60
+aemon-j/GOTMr a4c3008e1b05d72739cc2164a94121cb803c1ba6
+aemon-j/gotmtools cb0139b0e0e8ac5ac7b51d57d3682c7d3259c6e6
+aemon-j/SimstratR 25e4798f60d7436411aa01dcd19094ee4220f092
+aemon-j/MyLakeR ff73fd0da38b9d372f3ff9a940d59a121aa12b88
+aemon-j/LakeEnsemblR 9f3135df691aa6b162c86b795c4f517d616f6efb

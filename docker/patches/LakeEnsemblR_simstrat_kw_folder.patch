@@ -1,0 +1,15 @@
+LakeEnsemblR (aemon-j/LakeEnsemblR, commit 9f3135df)
+
+Simstrat's light extinction is written into the run folder, not the working directory.
+
+--- a/R/helper_calibration.R
++++ b/R/helper_calibration.R
+@@ -229,7 +229,7 @@
+       absorption_line_4 <- paste(start_sim, kw_pars)
+       absorption_line_5 <- paste(end_sim, kw_pars)
+       
+-      file_connection <- file("Simstrat/light_absorption.dat")
++      file_connection <- file(file.path(folder, "Simstrat", "light_absorption.dat"))
+       writeLines(c(absorption_line_1, absorption_line_2, absorption_line_3,
+                    absorption_line_4, absorption_line_5),
+                  file_connection)

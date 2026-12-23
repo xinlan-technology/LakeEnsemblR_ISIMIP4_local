@@ -1,0 +1,39 @@
+# Settings of the standard test: Lake Erken, forcing 2011-2020 only. Calibration
+# on the observations of 2017 after a 1-year spin-up, four parameter sets per
+# round in batches of two; production run 2016-2020 after a 2-year spin-up.
+# Run with test/run_standard_test.sh; results are compared with test/reference/.
+data_root: /data
+contact: "Test <test@example.org>"
+institution: "Test"
+references: ""
+lakes: [Erken]
+models: [FLake, GLM, GOTM, Simstrat]
+model_names:
+  FLake: flake-ler-local
+  GLM: glm-ler-local
+  GOTM: gotm-ler-local
+  Simstrat: simstrat-ler-local
+flake_steps_per_day: 18
+simstrat_timestep: 150
+obs_commit: a4c2a4ea5a99482d97cfaa8cd3a4adcdc06cbc30
+first_year: 2016
+last_year: 2020
+spinup_years: 2
+forcing_dir: test/forcing
+prepared_dir: test/prepared
+runs_dir: test/runs
+output_dir: test/output
+calibration:
+  obs_start: "2017-01-01"
+  obs_end: "2017-12-31"
+  spinup_years: 1
+  spinup_years_lake: {}            # Erken: spinup_years
+  n_samples: 4
+  seed: 20261217
+  batch_size: 2
+  first_run_timeout: 3600
+  kw_multipliers: [0.7, 1.3]
+  extra_rounds:                    # as settings_template.yaml
+    GOTM: {turb_param/k_min: 1.0e-8}
+    Simstrat: {a_seiche: 0}
+best_parameters: ""

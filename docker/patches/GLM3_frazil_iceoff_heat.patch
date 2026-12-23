@@ -1,0 +1,69 @@
+GLM 3.1.0 (AquaticEcoDynamics/GLM3, commit 78f8438c; GNU GPL v3)
+Apply after GLM3_no_restart_under_ice.patch.
+
+At ice-off GLM returns the ice and snow left to the lake as water, without taking the
+heat of melting them. This nearly balances the ice it sets at ice-on without taking the
+heat of freezing, but a cover started by frazil ice alone has no such free ice. The
+patch keeps what such a cover leaves as IceoffIce: it melts after FrazilIce, with the
+heat of the surface layer, and becomes part of the next ice cover if one starts first.
+Its water still returns to the lake at ice-off.
+
+--- a/src/glm_surface.c
++++ b/src/glm_surface.c
+@@ -91,6 +91,9 @@
+ AED_REAL  AvgSurfTemp= 6.;  // Recent average of surface temp, for ice-on.
+ // ice frozen in open water, not yet an ice cover (m of blue ice)
+ static AED_REAL FrazilIce = 0.;
++// ice left at ice-off by a cover of FrazilIce, still to melt (m of blue ice)
++static AED_REAL IceoffIce = 0.;
++static int FrazilCover = FALSE;  // the ice cover was started by FrazilIce alone
+ 
+ // Heat fluxes; these are made available for the lake.csv output
+ AED_REAL zonL;                 // average z/L - MO atmospheric stability
+@@ -988,6 +991,20 @@
+                 heat[i] -= melt / noSecs;
+             }
+         }
++        //# then IceoffIce, in the same way
++        if (openSurface && IceoffIce > 0.) {
++            AED_REAL melt = MIN(IceoffIce * fusionHeat, MAX(layerHeat, 0.));
++            if (melt > 0.) {
++                IceoffIce -= melt / fusionHeat;
++                layerHeat -= melt;
++                Lake[i].Temp -= melt / (SPHEAT*Lake[i].Density*Lake[i].LayerVol);
++            }
++            if (heat[i] > 0. && IceoffIce > 0.) {
++                melt = MIN(IceoffIce * fusionHeat, heat[i]*noSecs);
++                IceoffIce -= melt / fusionHeat;
++                heat[i] -= melt / noSecs;
++            }
++        }
+         if ( (heat[i] < 0.) && ( layerHeat < (fabs(heat[i])*noSecs) ) ) {
+             if (openSurface) FrazilIce += (fabs(heat[i])*noSecs - layerHeat) / fusionHeat;
+             heat[i] = -(layerHeat/noSecs);
+@@ -1239,16 +1256,25 @@
+     if (!ice && (AvgSurfTemp <= 0.0 || FrazilIce >= min_ice_thickness) && SurfData.delzBlueIce == 0.0 && Lake[surfLayer].Height>0.1) {
+         // Start a new blue ice layer
+         AED_REAL newIce = (AvgSurfTemp <= 0.0) ? min_ice_thickness + FrazilIce : FrazilIce;
++        //# IceoffIce becomes part of the new cover too
++        newIce += IceoffIce;
++        FrazilCover = (AvgSurfTemp > 0.0);
+         ice                     = TRUE;
+         SurfData.delzBlueIce    = newIce; //0.05;
+         SurfData.delzWhiteIce   = 0.0;
+         SurfData.delzSnow       = 0.0;
+         Lake[surfLayer].Height -= newIce * (rho_ice_blue/Lake[surfLayer].Density);
+         FrazilIce = 0.;
++        IceoffIce = 0.;
+ 
+         recalc_surface_salt();
+     }
+     if ((SurfData.delzBlueIce+SurfData.delzWhiteIce) < min_ice_thickness && ice) {
++        //# keep the ice and snow left by a cover of FrazilIce as ice still to melt
++        if (FrazilCover) IceoffIce += (MAX(SurfData.delzBlueIce, 0.)*rho_ice_blue
++                                     + MAX(SurfData.delzWhiteIce, 0.)*rho_ice_white
++                                     + MAX(SurfData.delzSnow, 0.)*rho_snow) / rho_ice_blue;
++        FrazilCover = FALSE;
+         Lake[surfLayer].Height = Lake[surfLayer].Height
+                 + SurfData.delzBlueIce  * (rho_ice_blue/Lake[surfLayer].Density)
+                 + SurfData.delzWhiteIce * (rho_ice_white/Lake[surfLayer].Density)

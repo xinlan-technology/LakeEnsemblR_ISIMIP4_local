@@ -1,0 +1,21 @@
+# Only these files and folders are published; settings, data and results stay local
+/*
+!/LICENSE
+!/README.md
+!/R/
+!/config/
+!/docker/
+!/docs/
+!/hpc/
+!/scripts/
+!/test/
+
+# Hidden files, own settings and files made when running
+.*
+!/.gitignore
+settings*.yaml
+!settings_template.yaml
+!settings_test.yaml
+hpc/*_tasks.txt
+*.nc
+*.tmp

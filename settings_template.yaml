@@ -1,0 +1,65 @@
+# Copy this file to settings.yaml and edit it; settings.yaml is not committed.
+# Paths as the R session sees them (in the container the data folder is /data).
+# LER_DATA_ROOT overrides data_root; LER_SETTINGS points to another settings file.
+data_root: /data
+
+# Written into every ISIMIP NetCDF file (protocol format "NAME <EMAIL>")
+contact: "Firstname Lastname <name@example.org>"
+institution: "Institution"
+references: ""                     # e.g. the URL of this repository
+
+# Lakes: "all" or a list of lake_folder names of the observation repository
+lakes: all
+models: [FLake, GLM, GOTM, Simstrat]
+model_names:                       # ISIMIP model specifiers
+  FLake: flake-ler-local
+  GLM: glm-ler-local
+  GOTM: gotm-ler-local
+  Simstrat: simstrat-ler-local
+
+# FLake time steps per forcing day (docs/methods.md); 1: as LakeEnsemblR
+flake_steps_per_day: 18
+# Simstrat time step (s), a whole number that divides 86400 (docs/methods.md); 3600: as LakeEnsemblR
+simstrat_timestep: 150
+
+# Commit of the observation repository ISIMIP4_Local_Lakes_ObsData
+obs_commit: a4c2a4ea5a99482d97cfaa8cd3a4adcdc06cbc30
+
+# Production run: years written to the ISIMIP files, after spinup_years of spin-up (before 1901 with
+# the ISIMIP spin-up climate, spinclim 1881-1900)
+first_year: 1901
+last_year: 2025
+spinup_years: 20
+
+# Optional, below data_root: forcing_dir (default forcing/lakes), prepared_dir (prepared), runs_dir (runs),
+# output_dir (output)
+
+# Calibration, as ISIMIP3_LER: observations from first_year to last_year (or obs_start to obs_end,
+# YYYY-mm-dd), after spinup_years of forcing (spinup_years_lake for single lakes); n_samples
+# Latin hypercube sets (seed; second round: seed + 1); the set with the lowest RMSE is used.
+calibration:
+  obs_start: ""
+  obs_end: ""
+  spinup_years: 1
+  spinup_years_lake:               # deep lakes, as ISIMIP3_LER
+    Kivu: 5
+    Tahoe: 5
+  n_samples: 2000
+  seed: 20261217
+  # Parameter sets per batch (one core and one result file per batch)
+  batch_size: 25
+  first_run_timeout: 14400         # s; later runs: 10 times the first scored run, at least 600 s
+  # Light extinction Kw (m-1): lake table value, else 1.7 / Secchi depth, else Hakanson (1995) from
+  # the maximum depth, as in ISIMIP3_LER; calibration range: kw_multipliers times this value
+  kw_multipliers: [0.7, 1.3]
+  # Second calibration round, as ISIMIP3_LER (LER_template/LakeEnsemblR_r2.yaml): these models again,
+  # with these parameters fixed; the best set of both rounds is used. {} = no second round.
+  extra_rounds:
+    GOTM: {turb_param/k_min: 1.0e-8}
+    Simstrat: {a_seiche: 0}
+
+# Calibrated parameters for the production runs:
+#   ""          the best sets of the calibration
+#   a file      one set per lake and model, e.g. parameters_used.csv of an earlier run
+#   "defaults"  the models' default values, to test a set-up
+best_parameters: ""

@@ -1,0 +1,23 @@
+GLM 3.1.0 (AquaticEcoDynamics/GLM3, commit 78f8438c; GNU GPL v3)
+Apply after GLM3_ice_turbulent_wind.patch.
+
+On open water GLM adds Rain and then Snow/10. LakeEnsemblR's Rain is the total
+precipitation, so the water of the snowfall is added twice. The patch drops the second
+addition.
+
+--- a/src/glm_surface.c
++++ b/src/glm_surface.c
+@@ -1179,12 +1179,8 @@
+                                                      zero, rainvol);
+ 
+         //---------------------------------------------------------------------+
+-        //# Add snow directly to surface layer height if there is no ice.
+-        //  If there is ice, snow will be handled in the next block
+-        //  Use 1:10 rule for snow water equivalent
++        //# the water of the snowfall is part of Rain and is not added again
+         //---------------------------------------------------------------------+
+-        Lake[surfLayer].Height += MAX( MetData.Snow, zero)
+-                 * (1./10.) * (noSecs / SecsPerDay);
+ 
+         recalc_surface_salt();
+     }

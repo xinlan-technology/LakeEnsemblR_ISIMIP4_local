@@ -1,0 +1,25 @@
+lake_folder,model,rank,round,par_id,rmse,n,parameter,value,time_step,setup
+Erken,FLake,1,1,p04,0.726928562441713,7452,wind_speed,1.1114,18,setup 1
+Erken,FLake,1,1,p04,0.726928562441713,7452,swr,1.0389,18,setup 1
+Erken,FLake,1,1,p04,0.726928562441713,7452,Kw,0.34171,18,setup 1
+Erken,FLake,1,1,p04,0.726928562441713,7452,c_relax_C,0.0094274,18,setup 1
+Erken,FLake,1,1,p04,0.726928562441713,7452,fetch_lk,832.65,18,setup 1
+Erken,FLake,1,1,p04,0.726928562441713,7452,depth_bs_lk,4.9924,18,setup 1
+Erken,FLake,2,1,p01,0.863205279453446,7452,wind_speed,1.3627,18,setup 1
+Erken,FLake,2,1,p01,0.863205279453446,7452,swr,1.1766,18,setup 1
+Erken,FLake,2,1,p01,0.863205279453446,7452,Kw,0.50197,18,setup 1
+Erken,FLake,2,1,p01,0.863205279453446,7452,c_relax_C,0.002688,18,setup 1
+Erken,FLake,2,1,p01,0.863205279453446,7452,fetch_lk,2684.2,18,setup 1
+Erken,FLake,2,1,p01,0.863205279453446,7452,depth_bs_lk,7.2081,18,setup 1
+Erken,FLake,3,1,p02,1.06931221597154,7452,wind_speed,0.40451,18,setup 1
+Erken,FLake,3,1,p02,1.06931221597154,7452,swr,0.75841,18,setup 1
+Erken,FLake,3,1,p02,1.06931221597154,7452,Kw,0.40154,18,setup 1
+Erken,FLake,3,1,p02,1.06931221597154,7452,c_relax_C,0.00083579,18,setup 1
+Erken,FLake,3,1,p02,1.06931221597154,7452,fetch_lk,1336.2,18,setup 1
+Erken,FLake,3,1,p02,1.06931221597154,7452,depth_bs_lk,5.8493,18,setup 1
+Erken,FLake,4,1,p03,2.27522114344633,7452,wind_speed,0.74559,18,setup 1
+Erken,FLake,4,1,p03,2.27522114344633,7452,swr,0.86943,18,setup 1
+Erken,FLake,4,1,p03,2.27522114344633,7452,Kw,0.5465,18,setup 1
+Erken,FLake,4,1,p03,2.27522114344633,7452,c_relax_C,0.0069969,18,setup 1
+Erken,FLake,4,1,p03,2.27522114344633,7452,fetch_lk,2010.6,18,setup 1
+Erken,FLake,4,1,p03,2.27522114344633,7452,depth_bs_lk,3.4615,18,setup 1
